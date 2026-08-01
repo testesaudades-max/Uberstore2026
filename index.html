@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -67,11 +66,13 @@
         }
 
         .ponto { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; text-align: center; font-weight: bold; position: relative; }
-        #btnConfirmar { width: 100%; padding: 15px; background: #25d366; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        #btnConfirmar { width: 100%; padding: 15px; background: #25d366; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+        .btn-terminar-baixo { width: 100%; padding: 15px; background: #dc3545; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-terminar { padding: 6px 10px; background: #dc3545; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
 
         /* Estilo de Tabelas */
         table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 13px; }
         th { background-color: #f2f2f2; }
     </style>
 </head>
@@ -117,13 +118,14 @@
         
         <br>
         <button id="btnConfirmar" onclick="processarCorrida()">Confirmar e Enviar</button>
+        <button class="btn-terminar-baixo" onclick="terminarCorridaBaixo()">Terminar Corrida</button>
     </div>
 </div>
 
 <div id="corrida" class="tab-content">
     <h2>Relatório de Corrida</h2>
     <table id="tabelaCorrida">
-        <tr><th>Cliente</th><th>Destino</th><th>Valor</th></tr>
+        <tr><th>Cliente</th><th>Destino</th><th>Valor</th><th>H. Solicitação</th><th>H. Término</th></tr>
     </table>
 </div>
 
@@ -135,6 +137,12 @@
 </div>
 
 <script>
+    let ultimaLinhaId = null;
+    let ultimoNome = "";
+    let ultimoDestinoTexto = "";
+    let ultimoValorTexto = "";
+    let ultimaHoraSolicitacao = "";
+
     function showTab(tabId) {
         document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
         document.getElementById(tabId).style.display = 'block';
@@ -164,7 +172,6 @@
         const mapa = document.getElementById('mapa-container');
         const seta = document.getElementById('setaIndicador');
 
-        // Limpar estados anteriores de animação do mapa e pontos
         mapa.className = "";
         document.getElementById('pontoVargem').style.transform = "none";
         document.getElementById('pontoDorandia').style.transform = "none";
@@ -179,7 +186,6 @@
             valorTexto = partes[1];
         }
 
-        // Identificar qual cidade foi escolhida para aplicar a cor correspondente e posicionar a seta
         let alvoPonto = null;
         if(destinoTexto.toLowerCase().includes('vargem')) {
             mapa.classList.add('piscando-vargem');
@@ -198,7 +204,6 @@
             alvoPonto = document.getElementById('pontoVargem');
         }
 
-        // Posicionar a seta exatamente em cima do ponto da cidade escolhida
         if(alvoPonto) {
             const mapaRect = mapa.getBoundingClientRect();
             const pontoRect = alvoPonto.getBoundingClientRect();
@@ -208,8 +213,25 @@
             seta.style.display = 'block';
         }
         
-        document.getElementById('tabelaCorrida').innerHTML += `<tr><td>${nome}</td><td>${destinoTexto}</td><td>${valorTexto}</td></tr>`;
-        document.getElementById('tabelaNavegacao').innerHTML += `<tr><td>${new Date().toLocaleTimeString()}</td><td>${destinoTexto}</td></tr>`;
+        const horaSolicitacao = new Date().toLocaleTimeString();
+        const idLinha = 'corrida_' + Date.now();
+
+        ultimaLinhaId = idLinha;
+        ultimoNome = nome;
+        ultimoDestinoTexto = destinoTexto;
+        ultimoValorTexto = valorTexto;
+        ultimaHoraSolicitacao = horaSolicitacao;
+
+        document.getElementById('tabelaCorrida').innerHTML += `
+            <tr id="${idLinha}">
+                <td>${nome}</td>
+                <td>${destinoTexto}</td>
+                <td>${valorTexto}</td>
+                <td>${horaSolicitacao}</td>
+                <td class="celula-termino"><button class="btn-terminar" onclick="terminarCorrida('${idLinha}', '${nome}', '${destinoTexto}', '${valorTexto}', '${horaSolicitacao}')">Terminar</button></td>
+            </tr>`;
+        
+        document.getElementById('tabelaNavegacao').innerHTML += `<tr><td>${horaSolicitacao}</td><td>${destinoTexto}</td></tr>`;
 
         const numeroMotorista = "5524999350830";
         const linkRota = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(local)}&destination=${encodeURIComponent(destinoTexto)}`;
@@ -219,12 +241,45 @@
 📍 *Local de Partida:* ${local}
 🏁 *Destino:* ${destinoTexto}
 💰 *Valor:* ${valorTexto}
+⏱️ *Horário da Solicitação:* ${horaSolicitacao}
 ✅ *Status:* O motorista aceitou a corrida e já está a caminho!
 🔗 *Acompanhe a rota em tempo real:* ${linkRota}`;
         
         window.open(`https://wa.me/${numeroMotorista}?text=${encodeURIComponent(mensagemRelatorio)}`, '_blank');
         
         alert("Corrida confirmada! O mapa está piscando e a seta indica o destino escolhido.");
+    }
+
+    function terminarCorrida(idLinha, nome, destinoTexto, valorTexto, horaSolicitacao) {
+        const horaTermino = new Date().toLocaleTimeString();
+        
+        const linha = document.getElementById(idLinha);
+        if(linha) {
+            const celulaTermino = linha.querySelector('.celula-termino');
+            if(celulaTermino) {
+                celulaTermino.innerHTML = horaTermino;
+            }
+        }
+
+        const numeroMotorista = "5524999350830";
+        const mensagemTermino = `*--- CORRIDA FINALIZADA ---*
+👤 *Cliente:* ${nome}
+🏁 *Destino:* ${destinoTexto}
+💰 *Valor:* ${valorTexto}
+⏱️ *Horário da Solicitação:* ${horaSolicitacao}
+🏁 *Horário do Término:* ${horaTermino}
+✅ *Status:* Corrida concluída com sucesso!`;
+
+        window.open(`https://wa.me/${numeroMotorista}?text=${encodeURIComponent(mensagemTermino)}`, '_blank');
+        alert("Corrida finalizada! O horário foi registrado e enviado ao WhatsApp.");
+    }
+
+    function terminarCorridaBaixo() {
+        if(!ultimaLinhaId) {
+            alert("⚠️ Nenhuma corrida ativa para terminar no momento!");
+            return;
+        }
+        terminarCorrida(ultimaLinhaId, ultimoNome, ultimoDestinoTexto, ultimoValorTexto, ultimaHoraSolicitacao);
     }
 </script>
 
