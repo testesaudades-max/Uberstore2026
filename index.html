@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -22,17 +23,50 @@
         label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
         input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
         
-        #mapa-container { width: 100%; height: 100px; background: #eee; margin-bottom: 10px; border-radius: 10px; display: flex; justify-content: space-around; align-items: center; border: 2px dashed #6e8efb; transition: all 0.3s; }
+        #mapa-container { width: 100%; height: 100px; background: #eee; margin-bottom: 10px; border-radius: 10px; display: flex; justify-content: space-around; align-items: center; border: 2px dashed #6e8efb; transition: all 0.3s; position: relative; }
         
-        /* Animação de pulsar azul */
-        .piscando { border: 3px solid #007bff !important; background-color: #e7f1ff !important; animation: pulsar 1.5s infinite; }
-        @keyframes pulsar {
-            0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7); }
-            70% { box-shadow: 0 0 0 15px rgba(0, 123, 255, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+        /* Animações de pulsar para cada cor de cidade */
+        @keyframes pulsar-vargem {
+            0% { box-shadow: 0 0 0 0 rgba(255, 87, 51, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 87, 51, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 87, 51, 0); }
+        }
+        @keyframes pulsar-dorandia {
+            0% { box-shadow: 0 0 0 0 rgba(51, 255, 87, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(51, 255, 87, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(51, 255, 87, 0); }
+        }
+        @keyframes pulsar-pinheiral {
+            0% { box-shadow: 0 0 0 0 rgba(51, 87, 255, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(51, 87, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(51, 87, 255, 0); }
+        }
+        @keyframes pulsar-barra {
+            0% { box-shadow: 0 0 0 0 rgba(255, 51, 168, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 51, 168, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 51, 168, 0); }
         }
 
-        .ponto { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; text-align: center; font-weight: bold; }
+        .piscando-vargem { border: 3px solid #ff5733 !important; background-color: #ffe6e1 !important; animation: pulsar-vargem 1.5s infinite; }
+        .piscando-dorandia { border: 3px solid #33ff57 !important; background-color: #e2ffe7 !important; animation: pulsar-dorandia 1.5s infinite; }
+        .piscando-pinheiral { border: 3px solid #3357ff !important; background-color: #e0e7ff !important; animation: pulsar-pinheiral 1.5s infinite; }
+        .piscando-barra { border: 3px solid #ff33a8 !important; background-color: #ffe0f1 !important; animation: pulsar-barra 1.5s infinite; }
+
+        /* Estilo da Seta Piscante */
+        .seta-indicador {
+            position: absolute;
+            top: -35px;
+            font-size: 24px;
+            animation: pular-seta 0.8s infinite alternate;
+            display: none;
+            z-index: 10;
+        }
+        @keyframes pular-seta {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-8px); }
+        }
+
+        .ponto { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; text-align: center; font-weight: bold; position: relative; }
         #btnConfirmar { width: 100%; padding: 15px; background: #25d366; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
 
         /* Estilo de Tabelas */
@@ -62,10 +96,11 @@
             <input type="text" id="localizacaoCliente" placeholder="Digite onde você está">
         </div>
         <div id="mapa-container">
-            <div class="ponto" style="background: #ff5733;" onclick="selecionar('Vargem Alegre - R$ 10,00')">Vargem</div>
-            <div class="ponto" style="background: #33ff57;" onclick="selecionar('Dorandia - R$ 20,00')">Dorandia</div>
-            <div class="ponto" style="background: #3357ff;" onclick="selecionar('Pinheiral - R$ 40,00')">Pinheiral</div>
-            <div class="ponto" style="background: #ff33a8;" onclick="selecionar('Barra do Piraí - R$ 50,00')">Barra</div>
+            <div id="setaIndicador" class="seta-indicador">⬇️</div>
+            <div id="pontoVargem" class="ponto" style="background: #ff5733;" onclick="selecionar('Vargem Alegre - R$ 10,00')">Vargem</div>
+            <div id="pontoDorandia" class="ponto" style="background: #33ff57;" onclick="selecionar('Dorandia - R$ 20,00')">Dorandia</div>
+            <div id="pontoPinheiral" class="ponto" style="background: #3357ff;" onclick="selecionar('Pinheiral - R$ 40,00')">Pinheiral</div>
+            <div id="pontoBarra" class="ponto" style="background: #ff33a8;" onclick="selecionar('Barra do Piraí - R$ 50,00')">Barra</div>
         </div>
         
         <div class="input-group">
@@ -127,7 +162,14 @@
         }
 
         const mapa = document.getElementById('mapa-container');
-        mapa.classList.add('piscando');
+        const seta = document.getElementById('setaIndicador');
+
+        // Limpar estados anteriores de animação do mapa e pontos
+        mapa.className = "";
+        document.getElementById('pontoVargem').style.transform = "none";
+        document.getElementById('pontoDorandia').style.transform = "none";
+        document.getElementById('pontoPinheiral').style.transform = "none";
+        document.getElementById('pontoBarra').style.transform = "none";
 
         let destinoTexto = destinoFinal;
         let valorTexto = "A combinar";
@@ -135,6 +177,35 @@
             const partes = destinoFinal.split(' - ');
             destinoTexto = partes[0];
             valorTexto = partes[1];
+        }
+
+        // Identificar qual cidade foi escolhida para aplicar a cor correspondente e posicionar a seta
+        let alvoPonto = null;
+        if(destinoTexto.toLowerCase().includes('vargem')) {
+            mapa.classList.add('piscando-vargem');
+            alvoPonto = document.getElementById('pontoVargem');
+        } else if(destinoTexto.toLowerCase().includes('dorandia')) {
+            mapa.classList.add('piscando-dorandia');
+            alvoPonto = document.getElementById('pontoDorandia');
+        } else if(destinoTexto.toLowerCase().includes('pinheiral')) {
+            mapa.classList.add('piscando-pinheiral');
+            alvoPonto = document.getElementById('pontoPinheiral');
+        } else if(destinoTexto.toLowerCase().includes('barra')) {
+            mapa.classList.add('piscando-barra');
+            alvoPonto = document.getElementById('pontoBarra');
+        } else {
+            mapa.classList.add('piscando-vargem');
+            alvoPonto = document.getElementById('pontoVargem');
+        }
+
+        // Posicionar a seta exatamente em cima do ponto da cidade escolhida
+        if(alvoPonto) {
+            const mapaRect = mapa.getBoundingClientRect();
+            const pontoRect = alvoPonto.getBoundingClientRect();
+            const deslocamentoX = (pontoRect.left + pontoRect.width / 2) - (mapaRect.left + mapaRect.width / 2);
+            
+            seta.style.left = `calc(50% + ${deslocamentoX}px - 12px)`;
+            seta.style.display = 'block';
         }
         
         document.getElementById('tabelaCorrida').innerHTML += `<tr><td>${nome}</td><td>${destinoTexto}</td><td>${valorTexto}</td></tr>`;
@@ -153,7 +224,7 @@
         
         window.open(`https://wa.me/${numeroMotorista}?text=${encodeURIComponent(mensagemRelatorio)}`, '_blank');
         
-        alert("Corrida confirmada! O mapa está piscando indicando que o motorista está a caminho.");
+        alert("Corrida confirmada! O mapa está piscando e a seta indica o destino escolhido.");
     }
 </script>
 
