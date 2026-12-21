@@ -65,7 +65,24 @@
             100% { transform: translateY(-8px); }
         }
 
-        .ponto { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; text-align: center; font-weight: bold; position: relative; }
+        .ponto {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            line-height: 1.15;
+            text-align: center;
+            font-weight: bold;
+            position: relative;
+            padding: 6px;
+            box-sizing: border-box;
+        }
+
         #btnConfirmar { width: 100%; padding: 15px; background: #25d366; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
         .btn-terminar-baixo { width: 100%; padding: 15px; background: #dc3545; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
         .btn-terminar { padding: 6px 10px; background: #dc3545; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
@@ -98,22 +115,10 @@
         </div>
         <div id="mapa-container">
             <div id="setaIndicador" class="seta-indicador">⬇️</div>
-            <div id="pontoVargem" class="ponto" style="background: #ff5733;" onclick="selecionar('Vargem Alegre - R$ 10,00')">Vargem</div>
-            <div id="pontoDorandia" class="ponto" style="background: #33ff57;" onclick="selecionar('Dorandia - R$ 20,00')">Dorandia</div>
-            <div id="pontoPinheiral" class="ponto" style="background: #3357ff;" onclick="selecionar('Pinheiral - R$ 40,00')">Pinheiral</div>
-            <div id="pontoBarra" class="ponto" style="background: #ff33a8;" onclick="selecionar('Barra do Piraí - R$ 50,00')">Barra</div>
-        </div>
-        
-        <div class="input-group">
-            <label>🏁 Destino:</label>
-            <select id="destino" onchange="limparManual()">
-                <option value="" disabled selected>Selecione um destino...</option>
-                <option value="Vargem Alegre - R$ 10,00">Vargem Alegre - R$ 10,00</option>
-                <option value="Dorandia - R$ 20,00">Dorandia - R$ 20,00</option>
-                <option value="Pinheiral - R$ 40,00">Pinheiral - R$ 40,00</option>
-                <option value="Barra do Piraí - R$ 50,00">Barra do Piraí - R$ 50,00</option>
-            </select>
-            <input type="text" id="destinoManual" placeholder="Ou digite o destino aqui..." style="margin-top: 10px;" oninput="limparSelect()">
+            <div id="pontoBarra" class="ponto" style="background: #ff33a8;" onclick="selecionar('Barra do Piraí / Região - R$ 50,00')">Barra do Piraí / Região</div>
+            <div id="pontoVargem" style="display:none;"></div>
+            <div id="pontoDorandia" style="display:none;"></div>
+            <div id="pontoPinheiral" style="display:none;"></div>
         </div>
         
         <br>
@@ -142,30 +147,50 @@
     let ultimoDestinoTexto = "";
     let ultimoValorTexto = "";
     let ultimaHoraSolicitacao = "";
+    let regiaoSelecionada = "Barra do Piraí / Região - R$ 50,00";
 
     function showTab(tabId) {
         document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
         document.getElementById(tabId).style.display = 'block';
     }
 
-    function selecionar(valor) { 
-        document.getElementById('destino').value = valor; 
-        document.getElementById('destinoManual').value = "";
-    }
+    function selecionar(valor) {
+        regiaoSelecionada = valor;
+        const mapa = document.getElementById('mapa-container');
+        const seta = document.getElementById('setaIndicador');
 
-    function limparManual() { document.getElementById('destinoManual').value = ""; }
-    function limparSelect() { document.getElementById('destino').value = ""; }
+        mapa.className = "";
+        let alvoPonto = null;
+        if (valor.toLowerCase().includes('vargem')) {
+            mapa.classList.add('piscando-vargem');
+            alvoPonto = document.getElementById('pontoVargem');
+        } else if (valor.toLowerCase().includes('dorandia')) {
+            mapa.classList.add('piscando-dorandia');
+            alvoPonto = document.getElementById('pontoDorandia');
+        } else if (valor.toLowerCase().includes('pinheiral')) {
+            mapa.classList.add('piscando-pinheiral');
+            alvoPonto = document.getElementById('pontoPinheiral');
+        } else {
+            mapa.classList.add('piscando-barra');
+            alvoPonto = document.getElementById('pontoBarra');
+        }
+
+        if (alvoPonto) {
+            const mapaRect = mapa.getBoundingClientRect();
+            const pontoRect = alvoPonto.getBoundingClientRect();
+            const deslocamentoX = (pontoRect.left + pontoRect.width / 2) - (mapaRect.left + mapaRect.width / 2);
+            seta.style.left = `calc(50% + ${deslocamentoX}px - 12px)`;
+            seta.style.display = 'block';
+        }
+    }
 
     function processarCorrida() {
         const nome = document.getElementById('nomeCliente').value;
         const local = document.getElementById('localizacaoCliente').value;
-        const destinoSelecionado = document.getElementById('destino').value;
-        const destinoManual = document.getElementById('destinoManual').value;
+        const destinoFinal = regiaoSelecionada;
         
-        let destinoFinal = destinoSelecionado || destinoManual;
-        
-        if(!nome || !local || !destinoFinal) {
-            alert("⚠️ Preencha nome, localização e destino!");
+        if(!nome || !local) {
+            alert("⚠️ Preencha nome e localização!");
             return;
         }
 
@@ -200,8 +225,8 @@
             mapa.classList.add('piscando-barra');
             alvoPonto = document.getElementById('pontoBarra');
         } else {
-            mapa.classList.add('piscando-vargem');
-            alvoPonto = document.getElementById('pontoVargem');
+            mapa.classList.add('piscando-barra');
+            alvoPonto = document.getElementById('pontoBarra');
         }
 
         if(alvoPonto) {
@@ -247,7 +272,7 @@
         
         window.open(`https://wa.me/${numeroMotorista}?text=${encodeURIComponent(mensagemRelatorio)}`, '_blank');
         
-        alert("Corrida confirmada! O mapa está piscando e a seta indica o destino escolhido.");
+        alert("Corrida confirmada! O mapa está piscando e a seta indica a região escolhida.");
     }
 
     function terminarCorrida(idLinha, nome, destinoTexto, valorTexto, horaSolicitacao) {
