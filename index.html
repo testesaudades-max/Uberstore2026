@@ -6,282 +6,408 @@
     <title>Aplicativo do Motorista</title>
     <style>
         body { font-family: sans-serif; margin: 0; background-color: #f4f4f9; }
-        
+
         /* Menu de Navegação */
         nav { background: #333; color: white; padding: 10px; display: flex; gap: 5px; overflow-x: auto; }
-        button.menu-btn { padding: 8px; cursor: pointer; border: none; background: #555; color: white; border-radius: 4px; font-size: 12px; }
-        
+        button.menu-btn { padding: 8px 12px; cursor: pointer; border: none; background: #555; color: white; border-radius: 4px; font-size: 12px; white-space: nowrap; }
+        button.menu-btn.ativo { background: #25d366; color: #111; font-weight: bold; }
+
         /* Containers */
-        .tab-content { display: none; padding: 20px; }
-        .active { display: block; }
-        
+        .tab-content { display: none; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .tab-content.active { display: block; }
+
         /* Estilo da Solicitação */
         .container { background: white; padding: 20px; border-radius: 20px; width: 90%; max-width: 450px; margin: 20px auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-        h2 { text-align: center; color: #333; }
+        h2 { text-align: center; color: #333; margin-top: 0; }
         .input-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
         input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
-        
-        #mapa-container { width: 100%; height: 100px; background: #eee; margin-bottom: 10px; border-radius: 10px; display: flex; justify-content: space-around; align-items: center; border: 2px dashed #6e8efb; transition: all 0.3s; position: relative; }
-        
-        /* Animações de pulsar para cada cor de cidade */
-        @keyframes pulsar-vargem {
-            0% { box-shadow: 0 0 0 0 rgba(255, 87, 51, 0.7); }
-            70% { box-shadow: 0 0 0 15px rgba(255, 87, 51, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(255, 87, 51, 0); }
-        }
-        @keyframes pulsar-dorandia {
-            0% { box-shadow: 0 0 0 0 rgba(51, 255, 87, 0.7); }
-            70% { box-shadow: 0 0 0 15px rgba(51, 255, 87, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(51, 255, 87, 0); }
-        }
-        @keyframes pulsar-pinheiral {
-            0% { box-shadow: 0 0 0 0 rgba(51, 87, 255, 0.7); }
-            70% { box-shadow: 0 0 0 15px rgba(51, 87, 255, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(51, 87, 255, 0); }
-        }
-        @keyframes pulsar-barra {
-            0% { box-shadow: 0 0 0 0 rgba(255, 51, 168, 0.7); }
-            70% { box-shadow: 0 0 0 15px rgba(255, 51, 168, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(255, 51, 168, 0); }
-        }
+
+        /* Cronômetro de distância */
+        .cronometro-box { background: #f8f9fa; border: 1px solid #dce1e7; border-radius: 12px; padding: 12px; margin-bottom: 15px; }
+        .cronometro-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .cronometro-tempo { font-size: 20px; font-weight: bold; font-variant-numeric: tabular-nums; color: #222; }
+        .cronometro-acoes { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn-cron { padding: 7px 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; color: white; }
+        .btn-iniciar { background: #0d6efd; }
+        .btn-pausar { background: #f59f00; color: #111; }
+        .btn-zerar { background: #6c757d; }
+        .preco-preview { background: #e9f9ef; border: 1px solid #9be7b5; color: #145a2b; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: bold; display: flex; justify-content: space-between; margin-bottom: 14px; }
+
+        #mapa-container { width: 100%; height: 100px; background: #eee; margin: 36px 0 14px; border-radius: 10px; display: flex; justify-content: space-around; align-items: center; border: 2px dashed #6e8efb; transition: all 0.3s; position: relative; }
+
+        @keyframes pulsar-vargem { 0% { box-shadow: 0 0 0 0 rgba(255, 87, 51, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(255, 87, 51, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 87, 51, 0); } }
+        @keyframes pulsar-dorandia { 0% { box-shadow: 0 0 0 0 rgba(51, 255, 87, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(51, 255, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(51, 255, 87, 0); } }
+        @keyframes pulsar-pinheiral { 0% { box-shadow: 0 0 0 0 rgba(51, 87, 255, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(51, 87, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(51, 87, 255, 0); } }
+        @keyframes pulsar-barra { 0% { box-shadow: 0 0 0 0 rgba(255, 51, 168, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(255, 51, 168, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 51, 168, 0); } }
 
         .piscando-vargem { border: 3px solid #ff5733 !important; background-color: #ffe6e1 !important; animation: pulsar-vargem 1.5s infinite; }
         .piscando-dorandia { border: 3px solid #33ff57 !important; background-color: #e2ffe7 !important; animation: pulsar-dorandia 1.5s infinite; }
         .piscando-pinheiral { border: 3px solid #3357ff !important; background-color: #e0e7ff !important; animation: pulsar-pinheiral 1.5s infinite; }
         .piscando-barra { border: 3px solid #ff33a8 !important; background-color: #ffe0f1 !important; animation: pulsar-barra 1.5s infinite; }
 
-        /* Estilo da Seta Piscante */
-        .seta-indicador {
-            position: absolute;
-            top: -35px;
-            font-size: 24px;
-            animation: pular-seta 0.8s infinite alternate;
-            display: none;
-            z-index: 10;
-        }
-        @keyframes pular-seta {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(-8px); }
-        }
+        .seta-indicador { position: absolute; top: -35px; font-size: 24px; animation: pular-seta 0.8s infinite alternate; display: none; z-index: 10; }
+        @keyframes pular-seta { 0% { transform: translateY(0); } 100% { transform: translateY(-8px); } }
 
-        .ponto { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; text-align: center; font-weight: bold; position: relative; }
+        .ponto { width: 42px; height: 42px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; text-align: center; font-weight: bold; user-select: none; }
         #btnConfirmar { width: 100%; padding: 15px; background: #25d366; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
         .btn-terminar-baixo { width: 100%; padding: 15px; background: #dc3545; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
         .btn-terminar { padding: 6px 10px; background: #dc3545; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
+        .btn-limpar { padding: 8px 12px; background: #6c757d; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; margin-bottom: 10px; }
 
-        /* Estilo de Tabelas */
         table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; }
         th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 13px; }
         th { background-color: #f2f2f2; }
+        .status-msg { margin-top: 12px; font-size: 13px; color: #1f7a3e; font-weight: bold; text-align: center; min-height: 18px; }
+        .resumo { background: white; padding: 12px 16px; border-radius: 10px; border: 1px solid #e2e2e2; font-size: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     </style>
 </head>
 <body>
 
 <nav>
-    <button class="menu-btn" onclick="showTab('solicitar')">Solicitar</button>
-    <button class="menu-btn" onclick="showTab('corrida')">Rel. Corrida</button>
-    <button class="menu-btn" onclick="showTab('navegacao')">Rel. Navegação</button>
+    <button class="menu-btn ativo" data-tab="solicitar" onclick="showTab('solicitar')">Solicitar</button>
+    <button class="menu-btn" data-tab="corrida" onclick="showTab('corrida')">Rel. Corrida</button>
+    <button class="menu-btn" data-tab="navegacao" onclick="showTab('navegacao')">Rel. Navegação</button>
 </nav>
 
-<!-- ABA SOLICITAR -->
 <div id="solicitar" class="tab-content active">
     <div class="container">
         <h2>Solicitar Corrida</h2>
         <div class="input-group">
-            <label>👤 Seu Nome:</label>
+            <label for="nomeCliente">👤 Seu Nome:</label>
             <input type="text" id="nomeCliente" placeholder="Digite seu nome">
         </div>
         <div class="input-group">
-            <label>📍 Sua Localização (Endereço):</label>
+            <label for="localizacaoCliente">📍 Sua Localização (Endereço):</label>
             <input type="text" id="localizacaoCliente" placeholder="Digite onde você está">
         </div>
+
         <div id="mapa-container">
             <div id="setaIndicador" class="seta-indicador">⬇️</div>
-            <div id="pontoVargem" class="ponto" style="background: #ff5733;" onclick="selecionar('Vargem Alegre - R$ 10,00')">Vargem</div>
-            <div id="pontoDorandia" class="ponto" style="background: #33ff57;" onclick="selecionar('Dorandia - R$ 20,00')">Dorandia</div>
-            <div id="pontoPinheiral" class="ponto" style="background: #3357ff;" onclick="selecionar('Pinheiral - R$ 40,00')">Pinheiral</div>
-            <div id="pontoBarra" class="ponto" style="background: #ff33a8;" onclick="selecionar('Barra do Piraí - R$ 50,00')">Barra</div>
+            <div id="pontoVargem" class="ponto" style="background: #ff5733;" onclick="selecionar('Vargem Alegre', 10)">Vargem</div>
+            <div id="pontoDorandia" class="ponto" style="background: #33ff57; color:#111;" onclick="selecionar('Dorandia', 20)">Dorandia</div>
+            <div id="pontoPinheiral" class="ponto" style="background: #3357ff;" onclick="selecionar('Pinheiral', 40)">Pinheiral</div>
+            <div id="pontoBarra" class="ponto" style="background: #ff33a8;" onclick="selecionar('Barra do Piraí', 50)">Barra</div>
         </div>
-        
+
         <div class="input-group">
-            <label>🏁 Destino:</label>
-            <select id="destino" onchange="limparManual()">
+            <label for="destino">🏁 Destino:</label>
+            <select id="destino" onchange="onSelectChange()">
                 <option value="" disabled selected>Selecione um destino...</option>
-                <option value="Vargem Alegre - R$ 10,00">Vargem Alegre - R$ 10,00</option>
-                <option value="Dorandia - R$ 20,00">Dorandia - R$ 20,00</option>
-                <option value="Pinheiral - R$ 40,00">Pinheiral - R$ 40,00</option>
-                <option value="Barra do Piraí - R$ 50,00">Barra do Piraí - R$ 50,00</option>
+                <option value="Vargem Alegre" data-km="10">Vargem Alegre (base 10 km)</option>
+                <option value="Dorandia" data-km="20">Dorandia (base 20 km)</option>
+                <option value="Pinheiral" data-km="40">Pinheiral (base 40 km)</option>
+                <option value="Barra do Piraí" data-km="50">Barra do Piraí (base 50 km)</option>
             </select>
-            <input type="text" id="destinoManual" placeholder="Ou digite o destino aqui..." style="margin-top: 10px;" oninput="limparSelect()">
+            <input type="text" id="destinoManual" placeholder="Ou digite o destino aqui..." style="margin-top: 10px;" oninput="onManualInput()">
         </div>
-        
-        <br>
+
+        <div class="input-group">
+            <label for="distanciaKm">📏 Distância (km) — R$ 1,00 por km:</label>
+            <input type="number" id="distanciaKm" min="0" step="0.1" placeholder="Ex.: 12.5" oninput="atualizarPreviewValor()">
+        </div>
+
+        <div class="cronometro-box">
+            <div class="cronometro-topo">
+                <span>⏱️ Cronômetro de corrida:</span>
+                <span id="cronometroDisplay" class="cronometro-tempo">00:00:00</span>
+            </div>
+            <div class="cronometro-acoes">
+                <button type="button" class="btn-cron btn-iniciar" onclick="iniciarCronometro()">Iniciar</button>
+                <button type="button" class="btn-cron btn-pausar" onclick="pausarCronometro()">Pausar</button>
+                <button type="button" class="btn-cron btn-zerar" onclick="zerarCronometro()">Zerar</button>
+            </div>
+            <small style="display:block; margin-top:6px; color:#555;">
+                Dica: ajuste a distância em km acima (ou use GPS/hodômetro) para calcular o valor exato.
+            </small>
+        </div>
+
+        <div class="preco-preview">
+            <span>Valor calculado (R$ 1,00/km):</span>
+            <span id="valorCalculadoPreview">R$ 0,00</span>
+        </div>
+
         <button id="btnConfirmar" onclick="processarCorrida()">Confirmar e Enviar</button>
         <button class="btn-terminar-baixo" onclick="terminarCorridaBaixo()">Terminar Corrida</button>
+        <div id="statusMsg" class="status-msg"></div>
     </div>
 </div>
 
 <div id="corrida" class="tab-content">
     <h2>Relatório de Corrida</h2>
+    <div class="resumo">
+        <span id="resumoCorridas">Total finalizado: R$ 0,00</span>
+        <button class="btn-limpar" onclick="limparHistorico()">Limpar histórico</button>
+    </div>
     <table id="tabelaCorrida">
-        <tr><th>Cliente</th><th>Destino</th><th>Valor</th><th>H. Solicitação</th><th>H. Término</th></tr>
+        <thead>
+            <tr><th>Cliente</th><th>Destino</th><th>Distância</th><th>Valor</th><th>H. Solicitação</th><th>H. Término</th></tr>
+        </thead>
+        <tbody></tbody>
     </table>
 </div>
 
 <div id="navegacao" class="tab-content">
     <h2>Relatório de Navegação</h2>
     <table id="tabelaNavegacao">
-        <tr><th>Hora</th><th>Destino</th></tr>
+        <thead>
+            <tr><th>Hora</th><th>Destino</th></tr>
+        </thead>
+        <tbody></tbody>
     </table>
 </div>
 
 <script>
-    let ultimaLinhaId = null;
-    let ultimoNome = "";
-    let ultimoDestinoTexto = "";
-    let ultimoValorTexto = "";
-    let ultimaHoraSolicitacao = "";
+    const NUMERO_MOTORISTA = "5524999350830";
+    const TARIFA_POR_KM = 1.00;
+    const STORAGE_KEY = "app_motorista_state_v2";
+
+    let state = {
+        corridas: [],
+        navegacao: [],
+        ultimaCorridaId: null,
+        ultimoDestinoMapa: null,
+        segundosCronometro: 0
+    };
+
+    let timerInterval = null;
+
+    function salvarEstado() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function carregarEstado() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) state = Object.assign(state, JSON.parse(raw));
+        } catch (e) {}
+        renderCronometro();
+        atualizarPreviewValor();
+        renderTabelas();
+        if (state.ultimoDestinoMapa) {
+            atualizarMapa(state.ultimoDestinoMapa);
+        }
+    }
+
+    function formatarTempo(seg) {
+        const h = String(Math.floor(seg / 3600)).padStart(2, '0');
+        const m = String(Math.floor((seg % 3600) / 60)).padStart(2, '0');
+        const s = String(seg % 60).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+    }
+
+    function renderCronometro() {
+        document.getElementById('cronometroDisplay').textContent = formatarTempo(state.segundosCronometro);
+    }
+
+    function iniciarCronometro() {
+        if (timerInterval) return;
+        timerInterval = setInterval(() => {
+            state.segundosCronometro += 1;
+            renderCronometro();
+            if (state.segundosCronometro % 5 === 0) salvarEstado();
+        }, 1000);
+    }
+
+    function pausarCronometro() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        salvarEstado();
+    }
+
+    function zerarCronometro() {
+        pausarCronometro();
+        state.segundosCronometro = 0;
+        renderCronometro();
+        salvarEstado();
+    }
+
+    function calcularValorPorKm(km) {
+        const num = Number(km);
+        if (!Number.isFinite(num) || num <= 0) return 0;
+        return Number((num * TARIFA_POR_KM).toFixed(2));
+    }
+
+    function formatarBRL(valor) {
+        return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function atualizarPreviewValor() {
+        const km = parseFloat(document.getElementById('distanciaKm').value) || 0;
+        const valor = calcularValorPorKm(km);
+        document.getElementById('valorCalculadoPreview').textContent = formatarBRL(valor);
+    }
 
     function showTab(tabId) {
-        document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
-        document.getElementById(tabId).style.display = 'block';
-    }
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
 
-    function selecionar(valor) { 
-        document.getElementById('destino').value = valor; 
-        document.getElementById('destinoManual').value = "";
-    }
+        document.querySelectorAll('.menu-btn').forEach(btn => {
+            btn.classList.toggle('ativo', btn.dataset.tab === tabId);
+        });
 
-    function limparManual() { document.getElementById('destinoManual').value = ""; }
-    function limparSelect() { document.getElementById('destino').value = ""; }
-
-    function processarCorrida() {
-        const nome = document.getElementById('nomeCliente').value;
-        const local = document.getElementById('localizacaoCliente').value;
-        const destinoSelecionado = document.getElementById('destino').value;
-        const destinoManual = document.getElementById('destinoManual').value;
-        
-        let destinoFinal = destinoSelecionado || destinoManual;
-        
-        if(!nome || !local || !destinoFinal) {
-            alert("⚠️ Preencha nome, localização e destino!");
-            return;
+        if (tabId === 'solicitar' && state.ultimoDestinoMapa) {
+            requestAnimationFrame(() => atualizarMapa(state.ultimoDestinoMapa));
         }
+    }
+
+    function selecionar(destino, kmBase) {
+        document.getElementById('destino').value = destino;
+        document.getElementById('destinoManual').value = "";
+        document.getElementById('distanciaKm').value = kmBase;
+        atualizarPreviewValor();
+        atualizarMapa(destino);
+    }
+
+    function onSelectChange() {
+        const select = document.getElementById('destino');
+        const opt = select.options[select.selectedIndex];
+        document.getElementById('destinoManual').value = "";
+        if (select.value) {
+            const kmBase = opt?.dataset?.km;
+            if (kmBase) {
+                document.getElementById('distanciaKm').value = kmBase;
+                atualizarPreviewValor();
+            }
+            atualizarMapa(select.value);
+        }
+    }
+
+    function onManualInput() {
+        const manual = document.getElementById('destinoManual').value.trim();
+        document.getElementById('destino').value = "";
+        if (manual) atualizarMapa(manual);
+    }
+
+    function atualizarMapa(destinoTexto) {
+        state.ultimoDestinoMapa = destinoTexto;
+        salvarEstado();
 
         const mapa = document.getElementById('mapa-container');
         const seta = document.getElementById('setaIndicador');
+        const lower = destinoTexto.toLowerCase();
 
-        mapa.className = "";
-        document.getElementById('pontoVargem').style.transform = "none";
-        document.getElementById('pontoDorandia').style.transform = "none";
-        document.getElementById('pontoPinheiral').style.transform = "none";
-        document.getElementById('pontoBarra').style.transform = "none";
+        mapa.classList.remove('piscando-vargem', 'piscando-dorandia', 'piscando-pinheiral', 'piscando-barra');
 
-        let destinoTexto = destinoFinal;
-        let valorTexto = "A combinar";
-        if(destinoFinal.includes(' - ')) {
-            const partes = destinoFinal.split(' - ');
-            destinoTexto = partes[0];
-            valorTexto = partes[1];
-        }
+        let classe = 'piscando-vargem';
+        let alvoId = 'pontoVargem';
 
-        let alvoPonto = null;
-        if(destinoTexto.toLowerCase().includes('vargem')) {
-            mapa.classList.add('piscando-vargem');
-            alvoPonto = document.getElementById('pontoVargem');
-        } else if(destinoTexto.toLowerCase().includes('dorandia')) {
-            mapa.classList.add('piscando-dorandia');
-            alvoPonto = document.getElementById('pontoDorandia');
-        } else if(destinoTexto.toLowerCase().includes('pinheiral')) {
-            mapa.classList.add('piscando-pinheiral');
-            alvoPonto = document.getElementById('pontoPinheiral');
-        } else if(destinoTexto.toLowerCase().includes('barra')) {
-            mapa.classList.add('piscando-barra');
-            alvoPonto = document.getElementById('pontoBarra');
-        } else {
-            mapa.classList.add('piscando-vargem');
-            alvoPonto = document.getElementById('pontoVargem');
-        }
+        if (lower.includes('dorandia')) { classe = 'piscando-dorandia'; alvoId = 'pontoDorandia'; }
+        else if (lower.includes('pinheiral')) { classe = 'piscando-pinheiral'; alvoId = 'pontoPinheiral'; }
+        else if (lower.includes('barra')) { classe = 'piscando-barra'; alvoId = 'pontoBarra'; }
 
-        if(alvoPonto) {
+        mapa.classList.add(classe);
+
+        const alvoPonto = document.getElementById(alvoId);
+        if (alvoPonto && mapa.offsetParent !== null) {
             const mapaRect = mapa.getBoundingClientRect();
             const pontoRect = alvoPonto.getBoundingClientRect();
             const deslocamentoX = (pontoRect.left + pontoRect.width / 2) - (mapaRect.left + mapaRect.width / 2);
-            
             seta.style.left = `calc(50% + ${deslocamentoX}px - 12px)`;
             seta.style.display = 'block';
         }
-        
-        const horaSolicitacao = new Date().toLocaleTimeString();
-        const idLinha = 'corrida_' + Date.now();
-
-        ultimaLinhaId = idLinha;
-        ultimoNome = nome;
-        ultimoDestinoTexto = destinoTexto;
-        ultimoValorTexto = valorTexto;
-        ultimaHoraSolicitacao = horaSolicitacao;
-
-        document.getElementById('tabelaCorrida').innerHTML += `
-            <tr id="${idLinha}">
-                <td>${nome}</td>
-                <td>${destinoTexto}</td>
-                <td>${valorTexto}</td>
-                <td>${horaSolicitacao}</td>
-                <td class="celula-termino"><button class="btn-terminar" onclick="terminarCorrida('${idLinha}', '${nome}', '${destinoTexto}', '${valorTexto}', '${horaSolicitacao}')">Terminar</button></td>
-            </tr>`;
-        
-        document.getElementById('tabelaNavegacao').innerHTML += `<tr><td>${horaSolicitacao}</td><td>${destinoTexto}</td></tr>`;
-
-        const numeroMotorista = "5524999350830";
-        const linkRota = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(local)}&destination=${encodeURIComponent(destinoTexto)}`;
-        
-        const mensagemRelatorio = `*--- STATUS DA CORRIDA ---*
-👤 *Cliente:* ${nome}
-📍 *Local de Partida:* ${local}
-🏁 *Destino:* ${destinoTexto}
-💰 *Valor:* ${valorTexto}
-⏱️ *Horário da Solicitação:* ${horaSolicitacao}
-✅ *Status:* O motorista aceitou a corrida e já está a caminho!
-🔗 *Acompanhe a rota em tempo real:* ${linkRota}`;
-        
-        window.open(`https://wa.me/${numeroMotorista}?text=${encodeURIComponent(mensagemRelatorio)}`, '_blank');
-        
-        alert("Corrida confirmada! O mapa está piscando e a seta indica o destino escolhido.");
     }
 
-    function terminarCorrida(idLinha, nome, destinoTexto, valorTexto, horaSolicitacao) {
-        const horaTermino = new Date().toLocaleTimeString();
-        
-        const linha = document.getElementById(idLinha);
-        if(linha) {
-            const celulaTermino = linha.querySelector('.celula-termino');
-            if(celulaTermino) {
-                celulaTermino.innerHTML = horaTermino;
+    function renderTabelas() {
+        const tbodyCorrida = document.querySelector('#tabelaCorrida tbody');
+        const tbodyNav = document.querySelector('#tabelaNavegacao tbody');
+        tbodyCorrida.innerHTML = "";
+        tbodyNav.innerHTML = "";
+
+        let totalFinalizado = 0;
+
+        state.corridas.forEach(c => {
+            const tr = document.createElement('tr');
+            const tdCliente = document.createElement('td'); tdCliente.textContent = c.nome;
+            const tdDestino = document.createElement('td'); tdDestino.textContent = c.destino;
+            const tdKm = document.createElement('td'); tdKm.textContent = `${Number(c.distanciaKm || 0).toFixed(1)} km`;
+            const tdValor = document.createElement('td'); tdValor.textContent = formatarBRL(c.valorNumerico);
+            const tdHora = document.createElement('td'); tdHora.textContent = c.horaSolicitacao;
+            const tdFim = document.createElement('td');
+
+            if (c.horaTermino) {
+                tdFim.textContent = c.horaTermino;
+                totalFinalizado += Number(c.valorNumerico || 0);
+            } else {
+                const btn = document.createElement('button');
+                btn.className = 'btn-terminar';
+                btn.textContent = 'Terminar';
+                btn.onclick = () => terminarCorrida(c.id);
+                tdFim.appendChild(btn);
             }
-        }
 
-        const numeroMotorista = "5524999350830";
-        const mensagemTermino = `*--- CORRIDA FINALIZADA ---*
-👤 *Cliente:* ${nome}
-🏁 *Destino:* ${destinoTexto}
-💰 *Valor:* ${valorTexto}
-⏱️ *Horário da Solicitação:* ${horaSolicitacao}
-🏁 *Horário do Término:* ${horaTermino}
-✅ *Status:* Corrida concluída com sucesso!`;
+            tr.append(tdCliente, tdDestino, tdKm, tdValor, tdHora, tdFim);
+            tbodyCorrida.appendChild(tr);
+        });
 
-        window.open(`https://wa.me/${numeroMotorista}?text=${encodeURIComponent(mensagemTermino)}`, '_blank');
-        alert("Corrida finalizada! O horário foi registrado e enviado ao WhatsApp.");
+        document.getElementById('resumoCorridas').textContent = `Total finalizado: ${formatarBRL(totalFinalizado)}`;
+
+        state.navegacao.forEach(n => {
+            const tr = document.createElement('tr');
+            const tdHora = document.createElement('td'); tdHora.textContent = n.hora;
+            const tdDest = document.createElement('td'); tdDest.textContent = n.destino;
+            tr.append(tdHora, tdDest);
+            tbodyNav.appendChild(tr);
+        });
     }
 
-    function terminarCorridaBaixo() {
-        if(!ultimaLinhaId) {
-            alert("⚠️ Nenhuma corrida ativa para terminar no momento!");
+    function abrirWhatsApp(mensagem) {
+        const url = `https://wa.me/${NUMERO_MOTORISTA}?text=${encodeURIComponent(mensagem)}`;
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        return win ? null : url;
+    }
+
+    function setStatusComLink(texto, urlFallback) {
+        const statusEl = document.getElementById('statusMsg');
+        statusEl.textContent = texto;
+        if (urlFallback) {
+            const link = document.createElement('a');
+            link.href = urlFallback;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = ' Abrir WhatsApp';
+            link.style.marginLeft = '6px';
+            statusEl.appendChild(link);
+        }
+    }
+
+    function processarCorrida() {
+        const nome = document.getElementById('nomeCliente').value.trim();
+        const local = document.getElementById('localizacaoCliente').value.trim();
+        const destinoTexto = (document.getElementById('destino').value || document.getElementById('destinoManual').value).trim();
+        const distanciaKm = parseFloat(document.getElementById('distanciaKm').value);
+
+        if (!nome || !local || !destinoTexto || !Number.isFinite(distanciaKm) || distanciaKm <= 0) {
+            alert("⚠️ Preencha nome, localização, destino e uma distância (km) maior que zero!");
             return;
         }
-        terminarCorrida(ultimaLinhaId, ultimoNome, ultimoDestinoTexto, ultimoValorTexto, ultimaHoraSolicitacao);
-    }
-</script>
 
-</body>
-</html>
+        const valorNumerico = calcularValorPorKm(distanciaKm);
+        const valorFormatado = formatarBRL(valorNumerico);
+        const tempoCronometro = formatarTempo(state.segundosCronometro);
+
+        atualizarMapa(destinoTexto);
+
+        const horaSolicitacao = new Date().toLocaleTimeString();
+        const corrida = {
+            id: 'corrida_' + Date.now(),
+            nome,
+            local,
+            destino: destinoTexto,
+            distanciaKm,
+            valorNumerico,
+            tempoCronometro,
+            horaSolicitacao,
+            horaTermino: null
+        };
+
+        state.corridas.push(corrida);
+        state.ultimaCorridaId = corrida.id;
+        state.navegacao.push({ hora: horaSolicitacao, destino: `${destinoTexto} (${distanciaKm.toFixed(1)} km)` });
+        salvarEstado();
+        renderTabelas();
+
+        const linkRota = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(local)}&destination=${encodeURIComponent(destinoTexto)}`;
+        const me
