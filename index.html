@@ -1,628 +1,287 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplicativo do Motorista</title>
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --success: #16a34a;
-      --success-hover: #15803d;
-      --danger: #dc2626;
-      --danger-hover: #b91c1c;
-      --warning: #d97706;
-      --border: #e2e8f0;
-      --radius: 14px;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplicativo do Motorista</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; background-color: #f4f4f9; }
+        
+        /* Menu de Navegação */
+        nav { background: #333; color: white; padding: 10px; display: flex; gap: 5px; overflow-x: auto; }
+        button.menu-btn { padding: 8px; cursor: pointer; border: none; background: #555; color: white; border-radius: 4px; font-size: 12px; }
+        
+        /* Containers */
+        .tab-content { display: none; padding: 20px; }
+        .active { display: block; }
+        
+        /* Estilo da Solicitação */
+        .container { background: white; padding: 20px; border-radius: 20px; width: 90%; max-width: 450px; margin: 20px auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        h2 { text-align: center; color: #333; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        
+        #mapa-container { width: 100%; height: 100px; background: #eee; margin-bottom: 10px; border-radius: 10px; display: flex; justify-content: space-around; align-items: center; border: 2px dashed #6e8efb; transition: all 0.3s; position: relative; }
+        
+        /* Animações de pulsar para cada cor de cidade */
+        @keyframes pulsar-vargem {
+            0% { box-shadow: 0 0 0 0 rgba(255, 87, 51, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 87, 51, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 87, 51, 0); }
+        }
+        @keyframes pulsar-dorandia {
+            0% { box-shadow: 0 0 0 0 rgba(51, 255, 87, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(51, 255, 87, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(51, 255, 87, 0); }
+        }
+        @keyframes pulsar-pinheiral {
+            0% { box-shadow: 0 0 0 0 rgba(51, 87, 255, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(51, 87, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(51, 87, 255, 0); }
+        }
+        @keyframes pulsar-barra {
+            0% { box-shadow: 0 0 0 0 rgba(255, 51, 168, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 51, 168, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 51, 168, 0); }
+        }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+        .piscando-vargem { border: 3px solid #ff5733 !important; background-color: #ffe6e1 !important; animation: pulsar-vargem 1.5s infinite; }
+        .piscando-dorandia { border: 3px solid #33ff57 !important; background-color: #e2ffe7 !important; animation: pulsar-dorandia 1.5s infinite; }
+        .piscando-pinheiral { border: 3px solid #3357ff !important; background-color: #e0e7ff !important; animation: pulsar-pinheiral 1.5s infinite; }
+        .piscando-barra { border: 3px solid #ff33a8 !important; background-color: #ffe0f1 !important; animation: pulsar-barra 1.5s infinite; }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-      padding-bottom: 40px;
-    }
+        /* Estilo da Seta Piscante */
+        .seta-indicador {
+            position: absolute;
+            top: -35px;
+            font-size: 24px;
+            animation: pular-seta 0.8s infinite alternate;
+            display: none;
+            z-index: 10;
+        }
+        @keyframes pular-seta {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-8px); }
+        }
 
-    header {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      color: #fff;
-      padding: 20px 16px 0;
-      text-align: center;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
-    }
+        .ponto { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; text-align: center; font-weight: bold; position: relative; }
+        #btnConfirmar { width: 100%; padding: 15px; background: #25d366; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+        .btn-terminar-baixo { width: 100%; padding: 15px; background: #dc3545; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-terminar { padding: 6px 10px; background: #dc3545; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
 
-    header h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
-    header p { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 16px; }
-
-    .tabs {
-      display: flex;
-      max-width: 680px;
-      margin: 0 auto;
-      gap: 6px;
-    }
-
-    .tab-btn {
-      flex: 1;
-      border: none;
-      background: rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
-      padding: 12px 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      border-radius: 10px 10px 0 0;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .tab-btn.active { background: var(--bg); color: var(--primary); }
-
-    main { max-width: 680px; margin: 16px auto 0; padding: 0 12px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    .card h2 {
-      font-size: 1.15rem;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .form-group { margin-bottom: 14px; }
-
-    label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-
-    input[type="text"],
-    input[type="number"],
-    select {
-      width: 100%;
-      padding: 11px 12px;
-      font-size: 0.95rem;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-alt);
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-      background: #fff;
-    }
-
-    .quick-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-
-    .pill-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .pill-btn:hover, .pill-btn:active {
-      background: #e0e7ff;
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .timer-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-      margin: 16px 0;
-    }
-
-    .timer-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
-
-    .timer-display {
-      font-size: 2rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 1px;
-      margin: 6px 0 12px;
-      color: var(--text);
-    }
-
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .btn {
-      flex: 1;
-      min-width: 90px;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.05s;
-    }
-
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-success:hover { background: var(--success-hover); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger:hover { background: var(--danger-hover); }
-    .btn-secondary { background: #e2e8f0; color: var(--text); }
-    .btn-secondary:hover { background: #cbd5e1; }
-    .btn-warning { background: var(--warning); color: #fff; }
-
-    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
-
-    .fare-box {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin: 14px 0 18px;
-    }
-
-    .fare-box span { font-size: 0.92rem; font-weight: 600; color: #1e40af; }
-    .fare-box strong { font-size: 1.4rem; color: #1e3a8a; }
-
-    .active-ride-banner {
-      display: none;
-      background: #fefce8;
-      border: 1px solid #fde047;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-      color: #713f12;
-    }
-
-    .active-ride-banner.show { display: block; }
-
-    .report-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .total-badge {
-      background: #dcfce7;
-      color: #166534;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .report-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 520px; }
-    thead { background: var(--surface-alt); }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { font-weight: 700; color: var(--muted); white-space: nowrap; }
-    tbody tr:last-child td { border-bottom: none; }
-    tbody tr:nth-child(even) { background: #fafafa; }
-
-    .empty-state { text-align: center; color: var(--muted); padding: 20px; font-size: 0.9rem; }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 1000;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-    }
-
-    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 900;
-    }
-
-    .modal-backdrop.show { display: flex; }
-
-    .modal {
-      background: #fff;
-      border-radius: 14px;
-      padding: 20px;
-      max-width: 380px;
-      width: 100%;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-    }
-
-    .modal h3 { margin-bottom: 8px; font-size: 1.05rem; }
-    .modal p { font-size: 0.9rem; color: var(--muted); margin-bottom: 16px; }
-  </style>
+        /* Estilo de Tabelas */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 13px; }
+        th { background-color: #f2f2f2; }
+    </style>
 </head>
 <body>
-  <header>
-    <h1>Aplicativo do Motorista</h1>
-    <p>Solicitação de corridas, cronômetro e relatórios com salvamento automático</p>
-    <nav class="tabs" aria-label="Navegação principal">
-      <button class="tab-btn active" data-tab="tab-solicitar">Solicitar</button>
-      <button class="tab-btn" data-tab="tab-corridas">Rel. Corrida</button>
-      <button class="tab-btn" data-tab="tab-navegacao">Rel. Navegação</button>
-    </nav>
-  </header>
 
-  <main>
-    <section id="tab-solicitar" class="tab-panel active">
-      <div class="card">
+<nav>
+    <button class="menu-btn" onclick="showTab('solicitar')">Solicitar</button>
+    <button class="menu-btn" onclick="showTab('corrida')">Rel. Corrida</button>
+    <button class="menu-btn" onclick="showTab('navegacao')">Rel. Navegação</button>
+</nav>
+
+<!-- ABA SOLICITAR -->
+<div id="solicitar" class="tab-content active">
+    <div class="container">
         <h2>Solicitar Corrida</h2>
-
-        <div id="activeRideBanner" class="active-ride-banner"></div>
-
-        <div class="form-group">
-          <label for="nomeCliente">👤 Seu Nome:</label>
-          <input type="text" id="nomeCliente" placeholder="Ex.: Maria Silva" />
+        <div class="input-group">
+            <label>👤 Seu Nome:</label>
+            <input type="text" id="nomeCliente" placeholder="Digite seu nome">
         </div>
-
-        <div class="form-group">
-          <label for="localizacao">📍 Sua Localização (Endereço):</label>
-          <input type="text" id="localizacao" placeholder="Ex.: Centro, Vargem Alegre" />
-          <div class="quick-pills">
-            <button type="button" class="pill-btn" data-quick-loc="Vargem Alegre">Vargem</button>
-            <button type="button" class="pill-btn" data-quick-loc="Dorandia">Dorandia</button>
-            <button type="button" class="pill-btn" data-quick-loc="Pinheiral">Pinheiral</button>
-            <button type="button" class="pill-btn" data-quick-loc="Barra do Piraí">Barra</button>
-          </div>
+        <div class="input-group">
+            <label>📍 Sua Localização (Endereço):</label>
+            <input type="text" id="localizacaoCliente" placeholder="Digite onde você está">
         </div>
-
-        <div class="form-group">
-          <label for="destino">🏁 Destino:</label>
-          <select id="destino">
-            <option value="" data-km="">Selecione um destino...</option>
-            <option value="Vargem Alegre" data-km="10">Vargem Alegre (base 10 km)</option>
-            <option value="Dorandia" data-km="20">Dorandia (base 20 km)</option>
-            <option value="Pinheiral" data-km="40">Pinheiral (base 40 km)</option>
-            <option value="Barra do Piraí" data-km="50">Barra do Piraí (base 50 km)</option>
-          </select>
+        <div id="mapa-container">
+            <div id="setaIndicador" class="seta-indicador">⬇️</div>
+            <div id="pontoVargem" class="ponto" style="background: #ff5733;" onclick="selecionar('Vargem Alegre - R$ 10,00')">Vargem</div>
+            <div id="pontoDorandia" class="ponto" style="background: #33ff57;" onclick="selecionar('Dorandia - R$ 20,00')">Dorandia</div>
+            <div id="pontoPinheiral" class="ponto" style="background: #3357ff;" onclick="selecionar('Pinheiral - R$ 40,00')">Pinheiral</div>
+            <div id="pontoBarra" class="ponto" style="background: #ff33a8;" onclick="selecionar('Barra do Piraí - R$ 50,00')">Barra</div>
         </div>
-
-        <div class="form-group">
-          <label for="distancia">📏 Distância (km) — R$ 1,00 por km:</label>
-          <input type="number" id="distancia" min="0" step="0.1" placeholder="0" />
-          <p class="hint">Dica: ajuste a distância em km acima (ou use GPS/hodômetro) para calcular o valor exato.</p>
+        
+        <div class="input-group">
+            <label>🏁 Destino:</label>
+            <select id="destino" onchange="limparManual()">
+                <option value="" disabled selected>Selecione um destino...</option>
+                <option value="Vargem Alegre - R$ 10,00">Vargem Alegre - R$ 10,00</option>
+                <option value="Dorandia - R$ 20,00">Dorandia - R$ 20,00</option>
+                <option value="Pinheiral - R$ 40,00">Pinheiral - R$ 40,00</option>
+                <option value="Barra do Piraí - R$ 50,00">Barra do Piraí - R$ 50,00</option>
+            </select>
+            <input type="text" id="destinoManual" placeholder="Ou digite o destino aqui..." style="margin-top: 10px;" oninput="limparSelect()">
         </div>
-
-        <div class="timer-box">
-          <div class="timer-label">⏱️ Cronômetro de corrida</div>
-          <div id="timerDisplay" class="timer-display">00:00:00</div>
-          <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="btnIniciar">Iniciar</button>
-            <button type="button" class="btn btn-warning" id="btnPausar">Pausar</button>
-            <button type="button" class="btn btn-secondary" id="btnZerar">Zerar</button>
-          </div>
-        </div>
-
-        <div class="fare-box">
-          <span>Valor calculado (R$ 1,00/km):</span>
-          <strong id="valorCalculado">R$ 0,00</strong>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" class="btn btn-success" id="btnConfirmar">Confirmar e Enviar</button>
-          <button type="button" class="btn btn-danger" id="btnTerminar">Terminar Corrida</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-corridas" class="tab-panel">
-      <div class="card">
-        <h2>Relatório de Corrida</h2>
-        <div class="report-header">
-          <div class="total-badge" id="totalFinalizado">Total finalizado: R$ 0,00</div>
-          <div class="report-actions">
-            <button type="button" class="btn btn-primary" id="btnExportCorridasCsv">Exportar CSV</button>
-            <button type="button" class="btn btn-danger" id="btnLimparCorridas">Limpar histórico</button>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Cliente</th>
-                <th>Destino</th>
-                <th>Distância</th>
-                <th>Valor</th>
-                <th>H. Solicitação</th>
-                <th>H. Término</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaCorridas"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-navegacao" class="tab-panel">
-      <div class="card">
-        <h2>Relatório de Navegação</h2>
-        <div class="report-header">
-          <div class="hint" id="navCount" style="margin:0;">0 registros</div>
-          <div class="report-actions">
-            <button type="button" class="btn btn-primary" id="btnExportNavCsv">Exportar CSV</button>
-            <button type="button" class="btn btn-danger" id="btnLimparNav">Limpar histórico</button>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Hora</th>
-                <th>Destino</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaNavegacao"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <h3 id="modalTitle">Confirmar ação</h3>
-      <p id="modalMessage">Deseja realmente continuar?</p>
-      <div class="btn-row">
-        <button type="button" class="btn btn-secondary" id="modalCancel">Cancelar</button>
-        <button type="button" class="btn btn-danger" id="modalConfirm">Confirmar</button>
-      </div>
+        
+        <br>
+        <button id="btnConfirmar" onclick="processarCorrida()">Confirmar e Enviar</button>
+        <button class="btn-terminar-baixo" onclick="terminarCorridaBaixo()">Terminar Corrida</button>
     </div>
-  </div>
+</div>
 
-  <script>
-    const RATE_PER_KM = 1.0;
-    const STORAGE_KEYS = {
-      corridas: "motorista_corridas_v1",
-      navegacao: "motorista_navegacao_v1",
-      corridaAtiva: "motorista_corrida_ativa_v1",
-      timer: "motorista_timer_v1",
-    };
+<div id="corrida" class="tab-content">
+    <h2>Relatório de Corrida</h2>
+    <table id="tabelaCorrida">
+        <tr><th>Cliente</th><th>Destino</th><th>Valor</th><th>H. Solicitação</th><th>H. Término</th></tr>
+    </table>
+</div>
 
-    const brl = new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    });
+<div id="navegacao" class="tab-content">
+    <h2>Relatório de Navegação</h2>
+    <table id="tabelaNavegacao">
+        <tr><th>Hora</th><th>Destino</th></tr>
+    </table>
+</div>
 
-    function loadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
+<script>
+    let ultimaLinhaId = null;
+    let ultimoNome = "";
+    let ultimoDestinoTexto = "";
+    let ultimoValorTexto = "";
+    let ultimaHoraSolicitacao = "";
+
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+        document.getElementById(tabId).style.display = 'block';
     }
 
-    function saveJSON(key, value) {
-      localStorage.setItem(key, JSON.stringify(value));
+    function selecionar(valor) { 
+        document.getElementById('destino').value = valor; 
+        document.getElementById('destinoManual').value = "";
     }
 
-    function escapeHtml(text) {
-      return String(text ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function limparManual() { document.getElementById('destinoManual').value = ""; }
+    function limparSelect() { document.getElementById('destino').value = ""; }
+
+    function processarCorrida() {
+        const nome = document.getElementById('nomeCliente').value;
+        const local = document.getElementById('localizacaoCliente').value;
+        const destinoSelecionado = document.getElementById('destino').value;
+        const destinoManual = document.getElementById('destinoManual').value;
+        
+        let destinoFinal = destinoSelecionado || destinoManual;
+        
+        if(!nome || !local || !destinoFinal) {
+            alert("⚠️ Preencha nome, localização e destino!");
+            return;
+        }
+
+        const mapa = document.getElementById('mapa-container');
+        const seta = document.getElementById('setaIndicador');
+
+        mapa.className = "";
+        document.getElementById('pontoVargem').style.transform = "none";
+        document.getElementById('pontoDorandia').style.transform = "none";
+        document.getElementById('pontoPinheiral').style.transform = "none";
+        document.getElementById('pontoBarra').style.transform = "none";
+
+        let destinoTexto = destinoFinal;
+        let valorTexto = "A combinar";
+        if(destinoFinal.includes(' - ')) {
+            const partes = destinoFinal.split(' - ');
+            destinoTexto = partes[0];
+            valorTexto = partes[1];
+        }
+
+        let alvoPonto = null;
+        if(destinoTexto.toLowerCase().includes('vargem')) {
+            mapa.classList.add('piscando-vargem');
+            alvoPonto = document.getElementById('pontoVargem');
+        } else if(destinoTexto.toLowerCase().includes('dorandia')) {
+            mapa.classList.add('piscando-dorandia');
+            alvoPonto = document.getElementById('pontoDorandia');
+        } else if(destinoTexto.toLowerCase().includes('pinheiral')) {
+            mapa.classList.add('piscando-pinheiral');
+            alvoPonto = document.getElementById('pontoPinheiral');
+        } else if(destinoTexto.toLowerCase().includes('barra')) {
+            mapa.classList.add('piscando-barra');
+            alvoPonto = document.getElementById('pontoBarra');
+        } else {
+            mapa.classList.add('piscando-vargem');
+            alvoPonto = document.getElementById('pontoVargem');
+        }
+
+        if(alvoPonto) {
+            const mapaRect = mapa.getBoundingClientRect();
+            const pontoRect = alvoPonto.getBoundingClientRect();
+            const deslocamentoX = (pontoRect.left + pontoRect.width / 2) - (mapaRect.left + mapaRect.width / 2);
+            
+            seta.style.left = `calc(50% + ${deslocamentoX}px - 12px)`;
+            seta.style.display = 'block';
+        }
+        
+        const horaSolicitacao = new Date().toLocaleTimeString();
+        const idLinha = 'corrida_' + Date.now();
+
+        ultimaLinhaId = idLinha;
+        ultimoNome = nome;
+        ultimoDestinoTexto = destinoTexto;
+        ultimoValorTexto = valorTexto;
+        ultimaHoraSolicitacao = horaSolicitacao;
+
+        document.getElementById('tabelaCorrida').innerHTML += `
+            <tr id="${idLinha}">
+                <td>${nome}</td>
+                <td>${destinoTexto}</td>
+                <td>${valorTexto}</td>
+                <td>${horaSolicitacao}</td>
+                <td class="celula-termino"><button class="btn-terminar" onclick="terminarCorrida('${idLinha}', '${nome}', '${destinoTexto}', '${valorTexto}', '${horaSolicitacao}')">Terminar</button></td>
+            </tr>`;
+        
+        document.getElementById('tabelaNavegacao').innerHTML += `<tr><td>${horaSolicitacao}</td><td>${destinoTexto}</td></tr>`;
+
+        const numeroMotorista = "5524999350830";
+        const linkRota = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(local)}&destination=${encodeURIComponent(destinoTexto)}`;
+        
+        const mensagemRelatorio = `*--- STATUS DA CORRIDA ---*
+👤 *Cliente:* ${nome}
+📍 *Local de Partida:* ${local}
+🏁 *Destino:* ${destinoTexto}
+💰 *Valor:* ${valorTexto}
+⏱️ *Horário da Solicitação:* ${horaSolicitacao}
+✅ *Status:* O motorista aceitou a corrida e já está a caminho!
+🔗 *Acompanhe a rota em tempo real:* ${linkRota}`;
+        
+        window.open(`https://wa.me/${numeroMotorista}?text=${encodeURIComponent(mensagemRelatorio)}`, '_blank');
+        
+        alert("Corrida confirmada! O mapa está piscando e a seta indica o destino escolhido.");
     }
 
-    let corridas = loadJSON(STORAGE_KEYS.corridas, []);
-    let navegacaoLogs = loadJSON(STORAGE_KEYS.navegacao, []);
-    let corridaAtiva = loadJSON(STORAGE_KEYS.corridaAtiva, null);
-    let timerState = loadJSON(STORAGE_KEYS.timer, {
-      running: false,
-      elapsedMs: 0,
-      startedAt: null,
-    });
-    let timerInterval = null;
-    let pendingConfirmAction = null;
+    function terminarCorrida(idLinha, nome, destinoTexto, valorTexto, horaSolicitacao) {
+        const horaTermino = new Date().toLocaleTimeString();
+        
+        const linha = document.getElementById(idLinha);
+        if(linha) {
+            const celulaTermino = linha.querySelector('.celula-termino');
+            if(celulaTermino) {
+                celulaTermino.innerHTML = horaTermino;
+            }
+        }
 
-    const tabBtns = document.querySelectorAll(".tab-btn");
-    const tabPanels = document.querySelectorAll(".tab-panel");
-    const nomeInput = document.getElementById("nomeCliente");
-    const localizacaoInput = document.getElementById("localizacao");
-    const destinoSelect = document.getElementById("destino");
-    const distanciaInput = document.getElementById("distancia");
-    const valorCalculadoEl = document.getElementById("valorCalculado");
-    const timerDisplayEl = document.getElementById("timerDisplay");
-    const activeRideBanner = document.getElementById("activeRideBanner");
-    const totalFinalizadoEl = document.getElementById("totalFinalizado");
-    const tabelaCorridasEl = document.getElementById("tabelaCorridas");
-    const tabelaNavegacaoEl = document.getElementById("tabelaNavegacao");
-    const navCountEl = document.getElementById("navCount");
-    const toastEl = document.getElementById("toast");
-    const confirmModal = document.getElementById("confirmModal");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalMessage = document.getElementById("modalMessage");
+        const numeroMotorista = "5524999350830";
+        const mensagemTermino = `*--- CORRIDA FINALIZADA ---*
+👤 *Cliente:* ${nome}
+🏁 *Destino:* ${destinoTexto}
+💰 *Valor:* ${valorTexto}
+⏱️ *Horário da Solicitação:* ${horaSolicitacao}
+🏁 *Horário do Término:* ${horaTermino}
+✅ *Status:* Corrida concluída com sucesso!`;
 
-    let toastTimeout = null;
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toastEl.classList.remove("show"), 2600);
+        window.open(`https://wa.me/${numeroMotorista}?text=${encodeURIComponent(mensagemTermino)}`, '_blank');
+        alert("Corrida finalizada! O horário foi registrado e enviado ao WhatsApp.");
     }
 
-    function openConfirm(title, message, onConfirm) {
-      modalTitle.textContent = title;
-      modalMessage.textContent = message;
-      pendingConfirmAction = onConfirm;
-      confirmModal.classList.add("show");
+    function terminarCorridaBaixo() {
+        if(!ultimaLinhaId) {
+            alert("⚠️ Nenhuma corrida ativa para terminar no momento!");
+            return;
+        }
+        terminarCorrida(ultimaLinhaId, ultimoNome, ultimoDestinoTexto, ultimoValorTexto, ultimaHoraSolicitacao);
     }
+</script>
 
-    document.getElementById("modalCancel").addEventListener("click", () => {
-      confirmModal.classList.remove("show");
-      pendingConfirmAction = null;
-    });
-
-    document.getElementById("modalConfirm").addEventListener("click", () => {
-      confirmModal.classList.remove("show");
-      if (typeof pendingConfirmAction === "function") {
-        pendingConfirmAction();
-      }
-      pendingConfirmAction = null;
-    });
-
-    tabBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        tabBtns.forEach((b) => b.classList.remove("active"));
-        tabPanels.forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    document.querySelectorAll("[data-quick-loc]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        localizacaoInput.value = btn.dataset.quickLoc;
-        showToast("Localização preenchida: " + btn.dataset.quickLoc);
-      });
-    });
-
-    destinoSelect.addEventListener("change", () => {
-      const selected = destinoSelect.options[destinoSelect.selectedIndex];
-      const km = selected.dataset.km;
-      if (km) {
-        distanciaInput.value = km;
-        updateFare();
-        const hora = new Date().toLocaleTimeString("pt-BR");
-        navegacaoLogs.unshift({ hora, destino: selected.value });
-        saveJSON(STORAGE_KEYS.navegacao, navegacaoLogs);
-        renderNavegacao();
-      }
-    });
-
-    distanciaInput.addEventListener("input", updateFare);
-
-    function getParsedDistance() {
-      const val = parseFloat(distanciaInput.value);
-      return Number.isFinite(val) && val > 0 ? val : 0;
-    }
-
-    function updateFare() {
-      const dist = getParsedDistance();
-      valorCalculadoEl.textContent = brl.format(dist * RATE_PER_KM);
-    }
-
-    function getElapsedMs() {
-      if (timerState.running && timerState.startedAt) {
-        return timerState.elapsedMs + (Date.now() - timerState.startedAt);
-      }
-      return timerState.elapsedMs;
-    }
-
-    function formatTime(ms) {
-      const totalSeconds = Math.floor(ms / 1000);
-      const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
-      const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
-      const secs = String(totalSeconds % 60).padStart(2, "0");
-      return `${hrs}:${mins}:${secs}`;
-    }
-
-    function renderTimer() {
-      timerDisplayEl.textContent = formatTime(getElapsedMs());
-    }
-
-    function startTimerInterval() {
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = setInterval(renderTimer, 500);
-    }
-
-    function iniciarTimer() {
-      if (timerState.running) return;
-      timerState.running = true;
-      timerState.startedAt = Date.now();
-      saveJSON(STORAGE_KEYS.timer, timerState);
-      startTimerInterval();
-      renderTimer();
-    }
-
-    function pausarTimer() {
-      if (!timerState.running) return;
-      timerState.elapsedMs = getElapsedMs();
-      timerState.running = false;
-      timerState.startedAt = null;
-      saveJSON(STORAGE_KEYS.timer, timerState);
-      if (timerInterval) clearInterval(timerInterval);
-      renderTimer();
-    }
-
-    function zerarTimer() {
-      timerState = { running: false, elapsedMs: 0, startedAt: null };
-      saveJSON(STORAGE_KEYS.timer, timerState);
-      if (timerInterval) clearInterval(timerInterval);
-      renderTimer();
-    }
-
-    function renderActiveRideBanner() {
-      if (!corridaAtiva) {
-        activeRideBanner.classList.remove("show");
-        activeRideBanner.textContent = "";
-        return;
-      }
-      activeRideBanner.classList.add("show");
-      activeRideBanner.textContent =
-        `Corrida em andamento: ${corridaAtiva.cliente} → ${corridaAtiva.d
+</body>
+</html>
