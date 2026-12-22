@@ -136,7 +136,7 @@
   }
 
   function abrirWhatsApp(texto) {
-    window.open(`https://wa.me/${numeroMotorista}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+    window.open(`https://wa.me/\({numeroMotorista}?text=\){encodeURIComponent(texto)}`, '_blank', 'noopener');
   }
 
   function processarCorrida() {
@@ -181,7 +181,7 @@
     navRow.insertCell().textContent = horaSolicitacao;
     navRow.insertCell().textContent = destinoTexto;
 
-    const linkRota = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(local)}&destination=${encodeURIComponent(destinoTexto)}`;
+    const linkRota = `https://www.google.com/maps/dir/?api=1&origin=\({encodeURIComponent(local)}&destination=\){encodeURIComponent(destinoTexto)}`;
     const mensagem = `*--- STATUS DA CORRIDA ---*
 👤 *Cliente:* ${nome}
 📍 *Local de Partida:* ${local}
@@ -225,4 +225,3 @@
 </script>
 </body>
 </html>
-```
